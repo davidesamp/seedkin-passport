@@ -186,6 +186,7 @@
             crop: (crop, from) => (from ? `${crop} · from ${from}` : crop),
             earlier: 'Older seeds of this line are left out.',
             keptBy: (name) => `kept by ${name}`,
+            quote: (note) => `“${note}”`,
             kind: { b: 'bought or given', p: 'bought seedlings', s: 'seed saved', m: 'mix', h: 'seed already had' },
             none: 'This link holds no seed passport, or it is damaged.',
             add: 'Add to Seedkin',
@@ -198,6 +199,7 @@
             crop: (crop, from) => (from ? `${crop} · da ${from}` : crop),
             earlier: 'I semi più vecchi di questa linea sono lasciati fuori.',
             keptBy: (name) => `conservato da ${name}`,
+            quote: (note) => `«${note}»`,
             kind: {
               b: 'comprato o ricevuto',
               p: 'piantine comprate',
@@ -216,6 +218,7 @@
             crop: (crop, from) => (from ? `${crop} · de ${from}` : crop),
             earlier: 'Las semillas más antiguas de esta línea quedan fuera.',
             keptBy: (name) => `conservada por ${name}`,
+            quote: (note) => `«${note}»`,
             kind: {
               b: 'comprada o recibida',
               p: 'plantones comprados',
@@ -234,6 +237,7 @@
             crop: (crop, from) => (from ? `${crop} · de ${from}` : crop),
             earlier: 'Les graines plus anciennes de cette lignée sont laissées de côté.',
             keptBy: (name) => `conservée par ${name}`,
+            quote: (note) => `« ${note} »`,
             kind: {
               b: 'achetée ou reçue',
               p: 'plants achetés',
@@ -324,7 +328,7 @@
           $('steps').append(li);
         });
         if (passport.note) {
-          $('note').textContent = `“${passport.note}”`;
+          $('note').textContent = t.quote(passport.note);
           $('note').hidden = false;
         }
         $('passport').hidden = false;
