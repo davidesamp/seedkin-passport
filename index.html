@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Seedkin – Seed passport</title>
+    <!--
+      The reader of a seed's passport (adr/0049), the same page for everyone: the story is in its
+      own address, after the '#', which a browser never sends to the site. Everything it shows is
+      read from there on the phone and written as text, never as markup. Its address is printed on
+      labels, so it can never move.
+    -->
+    <style>
+      :root {
+        --green: #2f5d3a;
+        --cream: #f6f3e8;
+        --ink: #1f2a22;
+        --muted: #5d6b60;
+        --line: #e2dccb;
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--cream);
+        color: var(--ink);
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px max(16px, env(safe-area-inset-left));
+        background: var(--green);
+        color: #fff;
+      }
+      header svg {
+        flex: none;
+        width: 40px;
+        height: 40px;
+      }
+      header p {
+        margin: 0;
+        font-size: 0.9rem;
+        opacity: 0.85;
+      }
+      header strong {
+        display: block;
+        font-size: 1.15rem;
+      }
+      main {
+        max-width: 34rem;
+        margin: 0 auto;
+        padding: 20px 16px 40px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.6rem;
+        line-height: 1.2;
+      }
+      .crop {
+        margin: 4px 0 16px;
+        color: var(--muted);
+      }
+      ol {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0 0 0 12px;
+        list-style: none;
+        border-left: 2px solid var(--line);
+      }
+      li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 2px 8px;
+      }
+      .year {
+        min-width: 3ch;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .generation {
+        padding: 0 6px;
+        border-radius: 6px;
+        background: var(--green);
+        color: #fff;
+        font-weight: 600;
+      }
+      .generation.c0 {
+        background: #9aa59d;
+      }
+      .code,
+      .keeper,
+      .earlier,
+      .fine {
+        color: var(--muted);
+      }
+      .keeper {
+        flex-basis: 100%;
+        font-size: 0.9rem;
+      }
+      .earlier {
+        margin: 0 0 8px;
+        font-size: 0.9rem;
+      }
+      .note {
+        margin: 16px 0 0;
+        font-style: italic;
+      }
+      .actions {
+        display: grid;
+        gap: 10px;
+        margin-top: 28px;
+      }
+      .actions a {
+        display: block;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: #e3ecdf;
+        color: var(--green);
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+      }
+      .actions a.primary {
+        background: var(--green);
+        color: #fff;
+      }
+      .fine {
+        margin-top: 28px;
+        font-size: 0.85rem;
+      }
+      .fine a {
+        color: inherit;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <svg viewBox="0 0 512 512" aria-hidden="true">
+        <rect width="512" height="512" rx="96" fill="#2f5d3a" />
+        <path d="M256 104c-70 64-104 132-104 196a104 104 0 0 0 208 0c0-64-34-132-104-196z" fill="#f3efe0" />
+        <path d="M256 196v196" stroke="#2f5d3a" stroke-width="20" stroke-linecap="round" />
+      </svg>
+      <div>
+        <strong id="title">Seed passport</strong>
+        <p>Seedkin</p>
+      </div>
+    </header>
+    <main>
+      <section id="passport" hidden>
+        <h1 id="variety"></h1>
+        <p class="crop" id="crop"></p>
+        <p class="earlier" id="earlier" hidden></p>
+        <ol id="steps"></ol>
+        <p class="note" id="note" hidden></p>
+      </section>
+      <p id="none" hidden></p>
+      <div class="actions">
+        <a id="add" class="primary" hidden></a>
+        <a id="get" href="https://play.google.com/store/apps/details?id=app.seedkin"></a>
+      </div>
+      <p class="fine">
+        <span id="private"></span> <a id="privacy" href="https://davidesamp.github.io/seedkin-privacy/"></a>
+      </p>
+    </main>
+    <script>
+      // Another passport opened in the same tab changes only what follows the '#'.
+      addEventListener('hashchange', () => {
+        location.reload();
+      });
+      (async () => {
+        const TEXT = {
+          en: {
+            title: 'Seed passport',
+            crop: (crop, from) => (from ? `${crop} · from ${from}` : crop),
+            earlier: 'Older seeds of this line are left out.',
+            keptBy: (name) => `kept by ${name}`,
+            kind: { b: 'bought or given', p: 'bought seedlings', s: 'seed saved', m: 'mix', h: 'seed already had' },
+            none: 'This link holds no seed passport, or it is damaged.',
+            add: 'Add to Seedkin',
+            get: 'Get Seedkin on Google Play',
+            private: 'This page reads the story from its own link, on your phone: nothing is sent anywhere.',
+            privacy: 'Privacy',
+          },
+          it: {
+            title: 'Passaporto del seme',
+            crop: (crop, from) => (from ? `${crop} · da ${from}` : crop),
+            earlier: 'I semi più vecchi di questa linea sono lasciati fuori.',
+            keptBy: (name) => `conservato da ${name}`,
+            kind: {
+              b: 'comprato o ricevuto',
+              p: 'piantine comprate',
+              s: 'seme salvato',
+              m: 'miscela',
+              h: 'seme che si aveva già',
+            },
+            none: 'Questo link non contiene un passaporto del seme, oppure è rovinato.',
+            add: 'Aggiungi a Seedkin',
+            get: 'Scarica Seedkin da Google Play',
+            private: 'Questa pagina legge la storia dal suo stesso link, sul tuo telefono: non viene inviato niente.',
+            privacy: 'Privacy',
+          },
+          es: {
+            title: 'Pasaporte de la semilla',
+            crop: (crop, from) => (from ? `${crop} · de ${from}` : crop),
+            earlier: 'Las semillas más antiguas de esta línea quedan fuera.',
+            keptBy: (name) => `conservada por ${name}`,
+            kind: {
+              b: 'comprada o recibida',
+              p: 'plantones comprados',
+              s: 'semilla guardada',
+              m: 'mezcla',
+              h: 'semilla que ya se tenía',
+            },
+            none: 'Este enlace no contiene un pasaporte de semilla, o está dañado.',
+            add: 'Añadir a Seedkin',
+            get: 'Descargar Seedkin en Google Play',
+            private: 'Esta página lee la historia de su propio enlace, en tu móvil: no se envía nada.',
+            privacy: 'Privacidad',
+          },
+          fr: {
+            title: 'Passeport de la graine',
+            crop: (crop, from) => (from ? `${crop} · de ${from}` : crop),
+            earlier: 'Les graines plus anciennes de cette lignée sont laissées de côté.',
+            keptBy: (name) => `conservée par ${name}`,
+            kind: {
+              b: 'achetée ou reçue',
+              p: 'plants achetés',
+              s: 'graine récoltée',
+              m: 'mélange',
+              h: 'graine qu’on avait déjà',
+            },
+            none: 'Ce lien ne contient pas de passeport de graine, ou il est abîmé.',
+            add: 'Ajouter à Seedkin',
+            get: 'Télécharger Seedkin sur Google Play',
+            private: 'Cette page lit l’histoire dans son propre lien, sur votre téléphone : rien n’est envoyé.',
+            privacy: 'Confidentialité',
+          },
+        };
+        const lang =
+          (navigator.languages || [navigator.language])
+            .map((l) => String(l).slice(0, 2).toLowerCase())
+            .find((l) => l in TEXT) || 'en';
+        const t = TEXT[lang];
+        const $ = (id) => document.getElementById(id);
+        document.documentElement.lang = lang;
+        document.title = `Seedkin – ${t.title}`;
+        $('title').textContent = t.title;
+        $('get').textContent = t.get;
+        $('private').textContent = t.private;
+        $('privacy').textContent = t.privacy;
+
+        // Checked like the app's own reader does (src/app/passport/passportLink.ts).
+        const text = (v, max) => typeof v === 'string' && v.length <= max;
+        const read = async (payload) => {
+          const b64 = payload.slice(1).replace(/-/g, '+').replace(/_/g, '/');
+          let bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+          if (payload[0] === 'z') {
+            const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+            bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+          }
+          const w = JSON.parse(new TextDecoder().decode(bytes));
+          if (!w || w.v !== 1 || !text(w.n, 120) || !text(w.c, 80) || !Array.isArray(w.l) || w.l.length === 0)
+            return null;
+          if (w.f !== undefined && !text(w.f, 60)) return null;
+          if (w.t !== undefined && !text(w.t, 200)) return null;
+          let keeper;
+          const steps = [];
+          for (const s of w.l.slice(0, 20)) {
+            if (!Array.isArray(s) || !text(s[0], 40) || !Number.isInteger(s[1]) || !(s[2] in t.kind) || !text(s[3], 12))
+              return null;
+            if (s.length > 4) {
+              if (!text(s[4], 60)) return null;
+              keeper = s[4] || undefined;
+            }
+            steps.push({ code: s[0], year: s[1], kind: s[2], generation: s[3], keptBy: keeper });
+          }
+          return { variety: w.n, crop: w.c, from: w.f, note: w.t, earlier: w.e === 1, steps };
+        };
+
+        const payload = /^#([zj][A-Za-z0-9_-]+)$/.exec(location.hash)?.[1];
+        let passport = null;
+        try {
+          if (payload) passport = await read(payload);
+        } catch {
+          passport = null;
+        }
+        if (!passport) {
+          $('none').textContent = t.none;
+          $('none').hidden = false;
+          return;
+        }
+
+        $('variety').textContent = passport.variety;
+        $('crop').textContent = t.crop(passport.crop, passport.from);
+        if (passport.earlier) {
+          $('earlier').textContent = t.earlier;
+          $('earlier').hidden = false;
+        }
+        passport.steps.forEach((step, i) => {
+          const li = document.createElement('li');
+          const add = (className, value) => {
+            const span = document.createElement('span');
+            span.className = className;
+            span.textContent = value;
+            li.append(span);
+          };
+          add('year', String(step.year));
+          add(step.generation === 'C0' ? 'generation c0' : 'generation', step.generation);
+          add('kind', t.kind[step.kind]);
+          if (step.code) add('code', `· ${step.code}`);
+          if (step.keptBy && step.keptBy !== passport.steps[i - 1]?.keptBy) add('keeper', t.keptBy(step.keptBy));
+          $('steps').append(li);
+        });
+        if (passport.note) {
+          $('note').textContent = `“${passport.note}”`;
+          $('note').hidden = false;
+        }
+        $('passport').hidden = false;
+
+        // On Android, the app opens on the passport, or Google Play does when the app is missing.
+        if (/Android/i.test(navigator.userAgent)) {
+          const store = 'https://play.google.com/store/apps/details?id=app.seedkin';
+          $('add').href =
+            `intent://passport/${payload}#Intent;scheme=seedkin;package=app.seedkin;S.browser_fallback_url=${encodeURIComponent(store)};end`;
+          $('add').textContent = t.add;
+          $('add').hidden = false;
+        }
+      })();
+    </script>
+  </body>
+</html>
